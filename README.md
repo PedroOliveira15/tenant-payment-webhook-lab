@@ -1,10 +1,10 @@
 # Tenant Payment Webhook Lab
 
-A Java 21 and Spring Boot backend that turns a payment confirmation into a single benefit activation for the right tenant. Six concurrent deliveries of the same signed event produce one receipt and one activation. Two tenants can use the same event and payment IDs independently.
+A Java 21, Spring Boot, and PostgreSQL backend that turns a payment confirmation into a single benefit activation for the right tenant. Six concurrent deliveries of the same signed event produce one receipt and one activation. Two tenants can use the same event and payment IDs independently.
 
 ## Verify it
 
-Requires JDK 21 and Maven. The integration suite starts a real HTTP server and uses an isolated, in-memory H2 database. It runs without gateway credentials or a cloud account.
+Requires JDK 21, Maven, and a running Docker engine. The integration suite starts a real HTTP server and an isolated PostgreSQL 17 container. Flyway applies the same schema used by the app. The tests require no gateway credentials or cloud account.
 
 ```sh
 mvn -B verify
@@ -14,6 +14,9 @@ mvn -B verify
 | --- | --- |
 | Six concurrent deliveries of one event | One `APPLIED`, five `DUPLICATE_EVENT`, one stored receipt and one activation |
 | Two different events for one payment | The second returns `ALREADY_PAID`. There are two receipts and one activation |
+| Two concurrent, distinct events for one payment | One `APPLIED`, one `ALREADY_PAID`, two receipts and one activation |
+| Database failure during activation | HTTP 500. Receipt and payment changes roll back. The same event then succeeds on retry |
+| Oversized request, with or without a declared length | HTTP 413. The payment remains pending, with no receipt or activation |
 | Shared identifiers across two tenants | Both tenants activate independently. The other tenant's secret is rejected with HTTP 401 |
 | Amount mismatch | HTTP 422. The payment remains pending with no receipt or activation |
 | Malformed payload or unknown payment | HTTP 400 or 404. The seeded payment remains pending and no receipt is recorded |
@@ -22,20 +25,27 @@ mvn -B verify
 
 ## Run the demo
 
-In PowerShell, from the repository root:
+From the repository root in PowerShell 7. The `demo` profile seeds two synthetic payments in a local PostgreSQL instance. Keep the same database password between restarts of the Compose volume.
 
 ```powershell
-$env:ALPHA_WEBHOOK_SECRET = [Guid]::NewGuid().ToString('N')
-$env:BETA_WEBHOOK_SECRET = [Guid]::NewGuid().ToString('N')
-mvn -B package
-$server = Start-Process -FilePath java -ArgumentList '-jar', 'target/tenant-payment-webhook-lab-0.1.0-SNAPSHOT.jar' -PassThru
+$env:LAB_DB_PASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:ALPHA_WEBHOOK_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:BETA_WEBHOOK_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://127.0.0.1:55432/tenant_lab'
+$env:SPRING_DATASOURCE_USERNAME = 'tenant_lab'
+$env:SPRING_DATASOURCE_PASSWORD = $env:LAB_DB_PASSWORD
+
+docker compose up -d --wait
+mvn -B -DskipTests package
+$server = Start-Process -FilePath java -ArgumentList '-jar', 'target/tenant-payment-webhook-lab-0.1.0-SNAPSHOT.jar', '--spring.profiles.active=demo' -PassThru
 # Wait for the server to start on 127.0.0.1:8085.
 ./scripts/demo.ps1
 # When finished:
 Stop-Process -Id $server.Id
+docker compose stop
 ```
 
-A fresh demo database returns `APPLIED → DUPLICATE_EVENT → APPLIED → ALREADY_PAID`. The middle `APPLIED` is from the second tenant, using the first tenant's event ID. The local H2 database stores state under `data/`, so a subsequent demo run finds both payments already paid. The isolated test suite gives repeatable results.
+On a fresh database, the demo returns `APPLIED → DUPLICATE_EVENT → APPLIED → ALREADY_PAID`. The second `APPLIED` is from the other tenant, using the first tenant's event ID. The Compose volume retains payment state between runs, so subsequent runs find both payments paid. The automated integration suite starts with a clean database.
 
 ## How one activation is enforced
 
@@ -59,12 +69,14 @@ sequenceDiagram
     A-->>S: Return the outcome
 ```
 
-- **Tenant boundary.** [The webhook endpoint](src/main/java/br/dev/pedro/tenantpayments/WebhookController.java) verifies the HMAC over the raw request bytes with the addressed tenant's secret. [Composite keys and foreign keys](src/main/resources/schema.sql) scope payment, receipt, and benefit records to their tenant.
+- **Tenant boundary.** [The webhook endpoint](src/main/java/br/dev/pedro/tenantpayments/WebhookController.java) verifies the HMAC over the raw request bytes with the addressed tenant's secret. [Composite keys and foreign keys](src/main/resources/db/migration/V1__tenant_payments.sql) scope payment, receipt, and benefit records to their tenant.
 - **Distinct guarantees.** The receipt key `(tenant_id, event_id)` handles an event replay. The benefit key `(tenant_id, payment_id)` represents the single activation for a payment.
 - **Atomic writes.** [The confirmation service](src/main/java/br/dev/pedro/tenantpayments/PaymentConfirmation.java) stores the receipt, payment state and access grant in one transaction. A tenant-row lock keeps competing writes predictable. It also serializes confirmations for unrelated payments inside the same tenant, which limits throughput for busy tenants.
 
 The lab uses synthetic events and its own `X-Demo-Signature` header. The separate [Pix sandbox case study](https://github.com/PedroOliveira15/pix-webhook-demo/blob/main/docs/case-study-en.md) documents an official Mercado Pago sandbox confirmation and the local webhook replay checks that followed.
 
-## Next engineering milestone
+## Security and deployment boundaries
 
-Run the same HTTP suite on PostgreSQL with Testcontainers, add tests for transaction rollback and concurrent distinct events for the same payment, and publish the results in GitHub Actions. A subsequent production-oriented pass would add provider-specific verification, managed secret rotation, request limits and operational telemetry.
+- The API and the Compose database port bind to loopback. The Java service requires two distinct webhook secrets of at least 32 bytes, supplied through the environment. The endpoint limits bodies to 16 KiB even when the client omits the length.
+- Failed persistence returns a generic HTTP 500. The application logs the exception type without the SQL details or webhook data. The demo profile is the only runtime profile that loads the synthetic fixtures.
+- Before exposing a gateway endpoint, use its official signature and freshness contract, managed secret rotation, TLS and rate limits. Use a dedicated non-owner application database role and a separate migration role. The Compose credentials and access model are for local development.

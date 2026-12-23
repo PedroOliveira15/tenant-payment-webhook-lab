@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tenant_lab
+      POSTGRES_USER: tenant_lab
+      POSTGRES_PASSWORD: "${LAB_DB_PASSWORD:?Set LAB_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, tenant_lab, -d, tenant_lab]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

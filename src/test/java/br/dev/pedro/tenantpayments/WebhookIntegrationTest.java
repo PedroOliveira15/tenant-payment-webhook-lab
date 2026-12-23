@@ -2,6 +2,7 @@ package br.dev.pedro.tenantpayments;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,21 +18,29 @@ import java.util.stream.IntStream;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.datasource.url=jdbc:h2:mem:tenant-payments-test;DB_CLOSE_DELAY=-1",
-        "webhooks.alpha-secret=alpha-integration-fixture",
-        "webhooks.beta-secret=beta-integration-fixture"
+        "webhooks.alpha-secret=" + WebhookIntegrationTest.ALPHA,
+        "webhooks.beta-secret=" + WebhookIntegrationTest.BETA
 })
+@Import(PostgresTestConfiguration.class)
 class WebhookIntegrationTest {
-    private static final String ALPHA = "alpha-integration-fixture";
-    private static final String BETA = "beta-integration-fixture";
+    static final String ALPHA = "alpha-integration-fixture-for-tests";
+    static final String BETA = "beta-integration-fixture-for-tests";
+
+    @BeforeAll
+    static void checkDatabaseAndFixtureIsolation(@Autowired JdbcTemplate database) {
+        assertThat(database.queryForObject("SELECT version()", String.class)).startsWith("PostgreSQL");
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM tenant", Long.class)).isZero();
+    }
 
     @LocalServerPort
     private int port;
@@ -45,7 +54,14 @@ class WebhookIntegrationTest {
     void resetFixtures() {
         database.update("DELETE FROM benefit_access");
         database.update("DELETE FROM receipt");
-        database.update("UPDATE payment SET state = 'PENDING'");
+        database.update("DELETE FROM payment");
+        database.update("DELETE FROM tenant");
+        database.update("INSERT INTO tenant (id) VALUES ('alpha'), ('beta')");
+        database.update("""
+                INSERT INTO payment (tenant_id, payment_id, amount_cents, currency, state)
+                VALUES ('alpha', 'pay-demo', 5000, 'BRL', 'PENDING'),
+                       ('beta', 'pay-demo', 7900, 'BRL', 'PENDING')
+                """);
     }
 
     @Test
@@ -109,9 +125,67 @@ class WebhookIntegrationTest {
         assertThat(receiptCount("alpha")).isZero();
     }
 
+    @Test
+    void concurrentDistinctEventsProduceTwoReceiptsAndOneActivation() throws Exception {
+        var first = post("alpha", confirmed("event-parallel-first", 5000), ALPHA);
+        var second = post("alpha", confirmed("event-parallel-second", 5000), ALPHA);
+        var replies = List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+
+        assertThat(replies).allSatisfy(reply -> assertThat(reply.statusCode()).isEqualTo(200));
+        assertThat(replies.stream().filter(reply -> reply.body().contains("APPLIED")).count()).isOne();
+        assertThat(replies.stream().filter(reply -> reply.body().contains("ALREADY_PAID")).count()).isOne();
+        assertThat(paymentState("alpha")).isEqualTo("PAID");
+        assertThat(receiptCount("alpha")).isEqualTo(2);
+        assertThat(accessCount("alpha")).isOne();
+    }
+
+    @Test
+    void aFailedActivationRollsBackReceiptAndPaymentAndTheSameEventCanBeRetried() throws Exception {
+        var payload = confirmed("event-retry", 5000);
+        database.execute("""
+                ALTER TABLE benefit_access ADD CONSTRAINT test_reject_activation CHECK (tenant_id <> 'alpha')
+                """);
+        try {
+            var response = post("alpha", payload, ALPHA).get(10, TimeUnit.SECONDS);
+            assertThat(response.statusCode()).isEqualTo(500);
+            assertThat(response.body()).doesNotContain("test_reject_activation");
+            assertThat(paymentState("alpha")).isEqualTo("PENDING");
+            assertThat(receiptCount("alpha")).isZero();
+            assertThat(accessCount("alpha")).isZero();
+        } finally {
+            database.execute("ALTER TABLE benefit_access DROP CONSTRAINT test_reject_activation");
+        }
+
+        assertOutcome(post("alpha", payload, ALPHA).get(10, TimeUnit.SECONDS), "APPLIED");
+        assertThat(paymentState("alpha")).isEqualTo("PAID");
+        assertThat(receiptCount("alpha")).isOne();
+        assertThat(accessCount("alpha")).isOne();
+    }
+
+    @Test
+    void oversizedWebhookBodiesNeverReachTheDatabase() throws Exception {
+        var oversized = " ".repeat(16 * 1024 + 1);
+        assertThat(post("alpha", oversized, ALPHA).get(10, TimeUnit.SECONDS).statusCode()).isEqualTo(413);
+
+        var request = HttpRequest.newBuilder(webhookUri("alpha"))
+                .header("Content-Type", "application/json")
+                .header("X-Demo-Signature", sign(oversized, ALPHA))
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofInputStream(
+                        () -> new ByteArrayInputStream(oversized.getBytes(StandardCharsets.UTF_8))))
+                .build();
+        assertThat(client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(413);
+        assertThat(paymentState("alpha")).isEqualTo("PENDING");
+        assertThat(receiptCount("alpha")).isZero();
+        assertThat(accessCount("alpha")).isZero();
+    }
+
+    private URI webhookUri(String tenant) {
+        return URI.create("http://127.0.0.1:" + port + "/api/tenants/" + tenant + "/payment-events");
+    }
+
     private CompletableFuture<HttpResponse<String>> post(String tenant, String payload, String secret) {
-        var request = HttpRequest.newBuilder(URI.create(
-                "http://127.0.0.1:" + port + "/api/tenants/" + tenant + "/payment-events"))
+        var request = HttpRequest.newBuilder(webhookUri(tenant))
                 .header("Content-Type", "application/json")
                 .header("X-Demo-Signature", sign(payload, secret))
                 .timeout(Duration.ofSeconds(10))

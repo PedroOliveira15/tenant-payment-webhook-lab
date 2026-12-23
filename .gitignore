@@ -3,3 +3,6 @@ data/
 .env
 .idea/
 *.iml
+
+.env
+.env.*
