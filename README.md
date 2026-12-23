@@ -2,13 +2,28 @@
 
 A Java 21, Spring Boot, and PostgreSQL backend that turns a payment confirmation into a single benefit activation for the right tenant. Six concurrent deliveries of the same signed event produce one receipt and one activation. Two tenants can use the same event and payment IDs independently.
 
-## Verify it
+## 1. Download the project
 
-Requires JDK 21, Maven, and a running Docker engine. The integration suite starts a real HTTP server and an isolated PostgreSQL 17 container. Flyway applies the same schema used by the app. The tests require no gateway credentials or cloud account.
+[Download the ZIP](https://github.com/PedroOliveira15/tenant-payment-webhook-lab/archive/refs/heads/main.zip), extract it and open the `tenant-payment-webhook-lab-main` directory in a terminal. If you use Git, run these commands instead.
 
 ```sh
+git clone https://github.com/PedroOliveira15/tenant-payment-webhook-lab.git
+cd tenant-payment-webhook-lab
+```
+
+## 2. Verify it
+
+Install JDK 21, Maven 3.9+ and Docker with Compose v2. Start Docker and run each command in the directory containing `pom.xml`. The first build downloads dependencies and container images. The integration suite starts a real HTTP server and an isolated PostgreSQL 17 container. Flyway applies the same schema used by the app. The tests require no gateway credentials or cloud account.
+
+```sh
+java -version
+mvn -version
+docker info
+docker compose version
 mvn -B verify
 ```
+
+Check that Maven uses Java 21. Look for `BUILD SUCCESS` and eight passing tests. Maven writes the test report to `target/surefire-reports/`.
 
 | Scenario | What the integration tests assert |
 | --- | --- |
@@ -23,29 +38,45 @@ mvn -B verify
 
 [Read the HTTP integration tests](src/test/java/br/dev/pedro/tenantpayments/WebhookIntegrationTest.java).
 
-## Run the demo
+## 3. Run the demo
 
-From the repository root in PowerShell 7. The `demo` profile seeds two synthetic payments in a local PostgreSQL instance. Keep the same database password between restarts of the Compose volume.
+Open PowerShell 7.2+ (`pwsh` on macOS and Linux) in the same directory. The `demo` profile loads two synthetic payments. The app uses port 8085 and the database uses 55432. If you are running the Pix Webhook Demo, stop its database with `docker compose stop` in that project's directory first.
+
+Use a password dedicated to this local database. Keep it for subsequent runs because Compose persists the database volume. The webhook secrets only need to exist during this PowerShell session.
 
 ```powershell
-$env:LAB_DB_PASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:LAB_DB_PASSWORD = Read-Host 'Local PostgreSQL password' -MaskInput
 $env:ALPHA_WEBHOOK_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 $env:BETA_WEBHOOK_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 $env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://127.0.0.1:55432/tenant_lab'
 $env:SPRING_DATASOURCE_USERNAME = 'tenant_lab'
 $env:SPRING_DATASOURCE_PASSWORD = $env:LAB_DB_PASSWORD
-
 docker compose up -d --wait
-mvn -B -DskipTests package
-$server = Start-Process -FilePath java -ArgumentList '-jar', 'target/tenant-payment-webhook-lab-0.1.0-SNAPSHOT.jar', '--spring.profiles.active=demo' -PassThru
-# Wait for the server to start on 127.0.0.1:8085.
+```
+
+Start the JAR built in step 2. Set `JAVA_HOME` to the JDK 21 directory if needed. Use the same PowerShell window for each block so the app and the demo script share the two keys.
+
+```powershell
+$java = if ($IsWindows) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { Join-Path $env:JAVA_HOME 'bin/java' }
+$server = Start-Process -FilePath $java -ArgumentList '-jar', 'target/tenant-payment-webhook-lab-0.1.0-SNAPSHOT.jar', '--spring.profiles.active=demo' -PassThru
+```
+
+Wait for the server to start on `127.0.0.1:8085`, then run the script.
+
+```powershell
 ./scripts/demo.ps1
-# When finished:
-Stop-Process -Id $server.Id
-docker compose stop
 ```
 
 On a fresh database, the demo returns `APPLIED → DUPLICATE_EVENT → APPLIED → ALREADY_PAID`. The second `APPLIED` is from the other tenant, using the first tenant's event ID. The Compose volume retains payment state between runs, so subsequent runs find both payments paid. The automated integration suite starts with a clean database.
+
+## 4. Stop the demo
+
+```powershell
+if (!$server.HasExited) { Stop-Process -Id $server.Id }
+docker compose stop
+```
+
+Close this PowerShell session to discard the temporary environment variables. Run step 2 again whenever you want an isolated database for the tests.
 
 ## How one activation is enforced
 
