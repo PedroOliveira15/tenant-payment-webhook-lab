@@ -1,5 +1,7 @@
 # Tenant Payment Webhook Lab
 
+[![Tenant Payment CI](https://github.com/PedroOliveira15/tenant-payment-webhook-lab/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/PedroOliveira15/tenant-payment-webhook-lab/actions/workflows/ci.yml)
+
 A Java 21, Spring Boot, and PostgreSQL backend that turns a payment confirmation into a single benefit activation for the right tenant. Six concurrent deliveries of the same signed event produce one receipt and one activation. Two tenants can use the same event and payment IDs independently.
 
 ## 1. Download the project
@@ -20,10 +22,10 @@ java -version
 mvn -version
 docker info
 docker compose version
-mvn -B verify
+mvn -B -ntp -C "-DfailIfNoTests=true" clean verify
 ```
 
-Check that Maven uses Java 21. Look for `BUILD SUCCESS` and eight passing tests. Maven writes the test report to `target/surefire-reports/`.
+Check that Maven uses Java 21. Look for `BUILD SUCCESS` and **8 passing tests**. Maven writes the test report to `target/surefire-reports/`.
 
 | Scenario | What the integration tests assert |
 | --- | --- |
@@ -37,6 +39,18 @@ Check that Maven uses Java 21. Look for `BUILD SUCCESS` and eight passing tests.
 | Malformed payload or unknown payment | HTTP 400 or 404. The seeded payment remains pending and no receipt is recorded |
 
 [Read the HTTP integration tests](src/test/java/br/dev/pedro/tenantpayments/WebhookIntegrationTest.java).
+
+### Check the packaged JAR (optional)
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes and pull requests to `main`. You can also run it manually. The build fails if Maven finds no tests. After the build, use **PowerShell 7.4 or later** to repeat the package check.
+
+```sh
+pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
+```
+
+The [script](scripts/verify-package.ps1) uses the same [pinned PostgreSQL 17 image](src/test/resources/postgres-image.txt) as Testcontainers. It generates temporary credentials, starts the API and a disposable database on random loopback ports, and stops both afterwards. It leaves the Compose volume untouched.
+
+Expect `APPLIED → DUPLICATE_EVENT → APPLIED → ALREADY_PAID`. An independent SQL check must find **three receipts in total and one activation per tenant** across two paid payments.
 
 ## 3. Run the demo
 
