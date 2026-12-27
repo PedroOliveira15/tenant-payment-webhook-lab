@@ -1,0 +1,605 @@
+{
+  "schema": 1,
+  "baseline": "c910e7483ee5225b98e6c6f2b2f36b8430e8ed79",
+  "candidate": "7d81d40cb533a04c43a07f8cd0951331eea7c5f1",
+  "runs": [
+    {
+      "pair": 1,
+      "version": "A",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 14624647,
+      "rps": 52.514,
+      "alpha": {
+        "count": 512,
+        "p95Us": 355313,
+        "p99Us": 390854
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 356576,
+        "p99Us": 391557
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 184785,
+        "p99Us": 230686
+      },
+      "sampleCount": 661,
+      "lockSamples": 657,
+      "tenantSamples": 657,
+      "lockFraction": 0.993949,
+      "tenantFraction": 0.993949,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 1,
+      "version": "A",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 15409553,
+      "rps": 49.839,
+      "alpha": {
+        "count": 512,
+        "p95Us": 359313,
+        "p99Us": 431547
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 356500,
+        "p99Us": 426394
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 172652,
+        "p99Us": 197787
+      },
+      "sampleCount": 760,
+      "lockSamples": 757,
+      "tenantSamples": 757,
+      "lockFraction": 0.996053,
+      "tenantFraction": 0.996053,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 1,
+      "version": "B",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 1272222,
+      "rps": 603.668,
+      "alpha": {
+        "count": 512,
+        "p95Us": 29557,
+        "p99Us": 37039
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 29557,
+        "p99Us": 37039
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 30926,
+        "p99Us": 36774
+      },
+      "sampleCount": 73,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 1,
+      "version": "B",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 2153026,
+      "rps": 356.707,
+      "alpha": {
+        "count": 512,
+        "p95Us": 88544,
+        "p99Us": 102011
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 40774,
+        "p99Us": 51441
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 41092,
+        "p99Us": 52192
+      },
+      "sampleCount": 111,
+      "lockSamples": 1,
+      "tenantSamples": 0,
+      "lockFraction": 0.009009,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 1,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 2,
+      "version": "B",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 1420812,
+      "rps": 540.536,
+      "alpha": {
+        "count": 512,
+        "p95Us": 74111,
+        "p99Us": 87298
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 33191,
+        "p99Us": 41381
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 33497,
+        "p99Us": 41845
+      },
+      "sampleCount": 90,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 2,
+      "version": "B",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 903661,
+      "rps": 849.876,
+      "alpha": {
+        "count": 512,
+        "p95Us": 26952,
+        "p99Us": 32618
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 26952,
+        "p99Us": 32620
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 26121,
+        "p99Us": 32554
+      },
+      "sampleCount": 57,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 2,
+      "version": "A",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 6116495,
+      "rps": 125.562,
+      "alpha": {
+        "count": 512,
+        "p95Us": 157173,
+        "p99Us": 160784
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 155849,
+        "p99Us": 159760
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 23658,
+        "p99Us": 36130
+      },
+      "sampleCount": 398,
+      "lockSamples": 395,
+      "tenantSamples": 395,
+      "lockFraction": 0.992462,
+      "tenantFraction": 0.992462,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 2,
+      "version": "A",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 2233073,
+      "rps": 343.921,
+      "alpha": {
+        "count": 512,
+        "p95Us": 39925,
+        "p99Us": 53928
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 39960,
+        "p99Us": 54646
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 19630,
+        "p99Us": 26999
+      },
+      "sampleCount": 147,
+      "lockSamples": 144,
+      "tenantSamples": 144,
+      "lockFraction": 0.979592,
+      "tenantFraction": 0.979592,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 3,
+      "version": "A",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 6032176,
+      "rps": 127.317,
+      "alpha": {
+        "count": 512,
+        "p95Us": 156249,
+        "p99Us": 162677
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 155908,
+        "p99Us": 165434
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 20676,
+        "p99Us": 24902
+      },
+      "sampleCount": 393,
+      "lockSamples": 390,
+      "tenantSamples": 390,
+      "lockFraction": 0.992366,
+      "tenantFraction": 0.992366,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 3,
+      "version": "A",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 2412603,
+      "rps": 318.328,
+      "alpha": {
+        "count": 512,
+        "p95Us": 50513,
+        "p99Us": 62345
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 49791,
+        "p99Us": 62345
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 31429,
+        "p99Us": 36487
+      },
+      "sampleCount": 158,
+      "lockSamples": 156,
+      "tenantSamples": 156,
+      "lockFraction": 0.987342,
+      "tenantFraction": 0.987342,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 3,
+      "version": "B",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 1055347,
+      "rps": 727.723,
+      "alpha": {
+        "count": 512,
+        "p95Us": 68688,
+        "p99Us": 72159
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 13303,
+        "p99Us": 16620
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 13252,
+        "p99Us": 17019
+      },
+      "sampleCount": 70,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 3,
+      "version": "B",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 633754,
+      "rps": 1211.827,
+      "alpha": {
+        "count": 512,
+        "p95Us": 12696,
+        "p99Us": 15048
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 12709,
+        "p99Us": 15694
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 12112,
+        "p99Us": 15031
+      },
+      "sampleCount": 42,
+      "lockSamples": 1,
+      "tenantSamples": 0,
+      "lockFraction": 0.02381,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 2,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 4,
+      "version": "B",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 659248,
+      "rps": 1164.964,
+      "alpha": {
+        "count": 512,
+        "p95Us": 12576,
+        "p99Us": 18001
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 12596,
+        "p99Us": 21508
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 12495,
+        "p99Us": 22625
+      },
+      "sampleCount": 43,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 4,
+      "version": "B",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 971150,
+      "rps": 790.815,
+      "alpha": {
+        "count": 512,
+        "p95Us": 67498,
+        "p99Us": 69544
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 9655,
+        "p99Us": 12005
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 9757,
+        "p99Us": 11327
+      },
+      "sampleCount": 65,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "pair": 4,
+      "version": "A",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 3385234,
+      "rps": 226.868,
+      "alpha": {
+        "count": 512,
+        "p95Us": 84687,
+        "p99Us": 147165
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 82114,
+        "p99Us": 148831
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 57226,
+        "p99Us": 92113
+      },
+      "sampleCount": 218,
+      "lockSamples": 216,
+      "tenantSamples": 216,
+      "lockFraction": 0.990826,
+      "tenantFraction": 0.990826,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "pair": 4,
+      "version": "A",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 6779657,
+      "rps": 113.28,
+      "alpha": {
+        "count": 512,
+        "p95Us": 168359,
+        "p99Us": 188807
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 167587,
+        "p99Us": 184608
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 35587,
+        "p99Us": 41862
+      },
+      "sampleCount": 441,
+      "lockSamples": 439,
+      "tenantSamples": 439,
+      "lockFraction": 0.995465,
+      "tenantFraction": 0.995465,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    }
+  ],
+  "medians": [
+    {
+      "version": "A",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 2898918.5,
+      "rps": 272.598,
+      "alpha": {
+        "count": 512,
+        "p95Us": 67600,
+        "p99Us": 104755
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 65952.5,
+        "p99Us": 105588
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 44327.5,
+        "p99Us": 64300
+      },
+      "sampleCount": 188,
+      "lockSamples": 186,
+      "tenantSamples": 186,
+      "lockFraction": 0.989084,
+      "tenantFraction": 0.989084,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "version": "B",
+      "mode": "normal",
+      "requests": 768,
+      "durationUs": 781454.5,
+      "rps": 1007.42,
+      "alpha": {
+        "count": 512,
+        "p95Us": 19824,
+        "p99Us": 25309.5
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 19830.5,
+        "p99Us": 27064
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 19308,
+        "p99Us": 27589.5
+      },
+      "sampleCount": 50,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    },
+    {
+      "version": "A",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 6448076,
+      "rps": 119.421,
+      "alpha": {
+        "count": 512,
+        "p95Us": 162766,
+        "p99Us": 175742
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 161747.5,
+        "p99Us": 175021
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 29622.5,
+        "p99Us": 38996
+      },
+      "sampleCount": 419.5,
+      "lockSamples": 417,
+      "tenantSamples": 417,
+      "lockFraction": 0.993964,
+      "tenantFraction": 0.993964,
+      "peakLockWaiters": 10,
+      "peakTenantWaiters": 10
+    },
+    {
+      "version": "B",
+      "mode": "delayed",
+      "requests": 768,
+      "durationUs": 1238079.5,
+      "rps": 634.129,
+      "alpha": {
+        "count": 512,
+        "p95Us": 71399.5,
+        "p99Us": 79728.5
+      },
+      "alphaFast": {
+        "count": 448,
+        "p95Us": 23247,
+        "p99Us": 29000.5
+      },
+      "beta": {
+        "count": 256,
+        "p95Us": 23374.5,
+        "p99Us": 29432
+      },
+      "sampleCount": 80,
+      "lockSamples": 0,
+      "tenantSamples": 0,
+      "lockFraction": 0.0,
+      "tenantFraction": 0.0,
+      "peakLockWaiters": 0,
+      "peakTenantWaiters": 0
+    }
+  ]
+}
