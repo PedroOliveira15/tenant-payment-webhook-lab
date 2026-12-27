@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="782" viewBox="0 0 1120 782" role="img" aria-labelledby="title description">
+<title id="title">How long do independent payments wait?</title>
+<desc id="description">HTTP p95 in milliseconds for the same 448 payments per run. A serializes confirmations by merchant. B serializes by payment. With delays the median p95 was 310.696 for A and 54.5675 for B. In the control it was 794.83 for A and 56.035 for B.</desc>
+<rect width="1120" height="782" fill="#fff"/>
+<g font-family="Segoe UI, DejaVu Sans, sans-serif">
+<text x="36" y="46" fill="#102f42" text-anchor="start" font-size="31" font-weight="700">How long do independent payments wait?</text>
+<text x="36" y="80" fill="#405c70" text-anchor="start" font-size="19" font-weight="400">HTTP response time for the same 448 payments from one merchant in every run.</text>
+<text x="36" y="121" fill="#594392" text-anchor="start" font-size="18" font-weight="700">A   /   Merchant-level lock</text>
+<text x="343" y="121" fill="#00675f" text-anchor="start" font-size="18" font-weight="700">B   /   Payment-level lock</text>
+<text x="1084" y="121" fill="#405c70" text-anchor="end" font-size="18" font-weight="600">p95 in milliseconds</text>
+<path d="M36.00 141 L1084.00 141" stroke="#d5e1e8" stroke-width="1"/>
+<g id="delayed">
+<text x="36" y="178" fill="#102f42" text-anchor="start" font-size="21" font-weight="700">Delayed traffic</text>
+<text x="231" y="178" fill="#405c70" text-anchor="start" font-size="16" font-weight="400">64 other payments at this merchant each get a 60 ms delay.</text>
+<text x="929" y="178" fill="#594392" text-anchor="end" font-size="17" font-weight="700">A (ms)</text>
+<text x="1084" y="178" fill="#00675f" text-anchor="end" font-size="17" font-weight="700">B (ms)</text>
+<rect x="28" y="341" width="1064" height="44" rx="5" fill="#edf4f6"/>
+<path d="M162.00 196 L162.00 385" stroke="#d5e1e8" stroke-width="1"/>
+<text x="162" y="408" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">0</text>
+<path d="M311.00 196 L311.00 385" stroke="#d5e1e8" stroke-width="1"/>
+<text x="311" y="408" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">300</text>
+<path d="M460.00 196 L460.00 385" stroke="#d5e1e8" stroke-width="1"/>
+<text x="460" y="408" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">600</text>
+<path d="M609.00 196 L609.00 385" stroke="#d5e1e8" stroke-width="1"/>
+<text x="609" y="408" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">900</text>
+<path d="M758.00 196 L758.00 385" stroke="#d5e1e8" stroke-width="1"/>
+<text x="758" y="408" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">1200</text>
+<text x="36" y="219" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 1</text>
+<path d="M321.17 206 L184.50 220" stroke="#8599a5" stroke-width="2"/>
+<circle cx="321.17" cy="206" r="5.5" fill="#594392"/>
+<text x="929" y="219" fill="#594392" text-anchor="end" font-size="18" font-weight="500">320.483</text>
+<circle cx="184.50" cy="220" r="5.5" fill="#00675f"/>
+<text x="1084" y="219" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">45.309</text>
+<text x="36" y="254" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 2</text>
+<path d="M638.39 241 L180.94 255" stroke="#8599a5" stroke-width="2"/>
+<circle cx="638.39" cy="241" r="5.5" fill="#594392"/>
+<text x="929" y="254" fill="#594392" text-anchor="end" font-size="18" font-weight="500">959.175</text>
+<circle cx="180.94" cy="255" r="5.5" fill="#00675f"/>
+<text x="1084" y="254" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">38.142</text>
+<text x="36" y="289" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 3</text>
+<path d="M311.45 276 L195.01 290" stroke="#8599a5" stroke-width="2"/>
+<circle cx="311.45" cy="276" r="5.5" fill="#594392"/>
+<text x="929" y="289" fill="#594392" text-anchor="end" font-size="18" font-weight="500">300.909</text>
+<circle cx="195.01" cy="290" r="5.5" fill="#00675f"/>
+<text x="1084" y="289" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">66.463</text>
+<text x="36" y="324" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 4</text>
+<path d="M275.61 311 L193.70 325" stroke="#8599a5" stroke-width="2"/>
+<circle cx="275.61" cy="311" r="5.5" fill="#594392"/>
+<text x="929" y="324" fill="#594392" text-anchor="end" font-size="18" font-weight="500">228.74</text>
+<circle cx="193.70" cy="325" r="5.5" fill="#00675f"/>
+<text x="1084" y="324" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">63.826</text>
+<text x="36" y="369" fill="#102f42" text-anchor="start" font-size="17" font-weight="700">Median</text>
+<path d="M316.31 356 L189.10 370" stroke="#8599a5" stroke-width="2"/>
+<path d="M316.31 350 l6 6 -6 6 -6 -6 Z" fill="#594392"/>
+<text x="929" y="369" fill="#594392" text-anchor="end" font-size="18" font-weight="700">310.696</text>
+<path d="M189.10 364 l6 6 -6 6 -6 -6 Z" fill="#00675f"/>
+<text x="1084" y="369" fill="#00675f" text-anchor="end" font-size="18" font-weight="700">54.5675</text>
+</g>
+<path d="M36.00 435 L1084.00 435" stroke="#d5e1e8" stroke-width="1"/>
+<g id="normal">
+<text x="36" y="472" fill="#102f42" text-anchor="start" font-size="21" font-weight="700">Control</text>
+<text x="231" y="472" fill="#405c70" text-anchor="start" font-size="16" font-weight="400">No added delay. The same 64 IDs remain outside the chart.</text>
+<text x="929" y="472" fill="#594392" text-anchor="end" font-size="17" font-weight="700">A (ms)</text>
+<text x="1084" y="472" fill="#00675f" text-anchor="end" font-size="17" font-weight="700">B (ms)</text>
+<rect x="28" y="635" width="1064" height="44" rx="5" fill="#edf4f6"/>
+<path d="M162.00 490 L162.00 679" stroke="#d5e1e8" stroke-width="1"/>
+<text x="162" y="702" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">0</text>
+<path d="M311.00 490 L311.00 679" stroke="#d5e1e8" stroke-width="1"/>
+<text x="311" y="702" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">400</text>
+<path d="M460.00 490 L460.00 679" stroke="#d5e1e8" stroke-width="1"/>
+<text x="460" y="702" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">800</text>
+<path d="M609.00 490 L609.00 679" stroke="#d5e1e8" stroke-width="1"/>
+<text x="609" y="702" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">1200</text>
+<path d="M758.00 490 L758.00 679" stroke="#d5e1e8" stroke-width="1"/>
+<text x="758" y="702" fill="#405c70" text-anchor="middle" font-size="15" font-weight="400">1600</text>
+<text x="36" y="513" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 1</text>
+<path d="M672.42 500 L187.57 514" stroke="#8599a5" stroke-width="2"/>
+<circle cx="672.42" cy="500" r="5.5" fill="#594392"/>
+<text x="929" y="513" fill="#594392" text-anchor="end" font-size="18" font-weight="500">1370.257</text>
+<circle cx="187.57" cy="514" r="5.5" fill="#00675f"/>
+<text x="1084" y="513" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">68.634</text>
+<text x="36" y="548" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 2</text>
+<path d="M731.49 535 L183.27 549" stroke="#8599a5" stroke-width="2"/>
+<circle cx="731.49" cy="535" r="5.5" fill="#594392"/>
+<text x="929" y="548" fill="#594392" text-anchor="end" font-size="18" font-weight="500">1528.844</text>
+<circle cx="183.27" cy="549" r="5.5" fill="#00675f"/>
+<text x="1084" y="548" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">57.088</text>
+<text x="36" y="583" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 3</text>
+<path d="M243.68 570 L182.48 584" stroke="#8599a5" stroke-width="2"/>
+<circle cx="243.68" cy="570" r="5.5" fill="#594392"/>
+<text x="929" y="583" fill="#594392" text-anchor="end" font-size="18" font-weight="500">219.284</text>
+<circle cx="182.48" cy="584" r="5.5" fill="#00675f"/>
+<text x="1084" y="583" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">54.982</text>
+<text x="36" y="618" fill="#405c70" text-anchor="start" font-size="17" font-weight="500">Pair 4</text>
+<path d="M243.73 605 L177.78 619" stroke="#8599a5" stroke-width="2"/>
+<circle cx="243.73" cy="605" r="5.5" fill="#594392"/>
+<text x="929" y="618" fill="#594392" text-anchor="end" font-size="18" font-weight="500">219.403</text>
+<circle cx="177.78" cy="619" r="5.5" fill="#00675f"/>
+<text x="1084" y="618" fill="#00675f" text-anchor="end" font-size="18" font-weight="500">42.364</text>
+<text x="36" y="663" fill="#102f42" text-anchor="start" font-size="17" font-weight="700">Median</text>
+<path d="M458.07 650 L182.87 664" stroke="#8599a5" stroke-width="2"/>
+<path d="M458.07 644 l6 6 -6 6 -6 -6 Z" fill="#594392"/>
+<text x="929" y="663" fill="#594392" text-anchor="end" font-size="18" font-weight="700">794.83</text>
+<path d="M182.87 658 l6 6 -6 6 -6 -6 Z" fill="#00675f"/>
+<text x="1084" y="663" fill="#00675f" text-anchor="end" font-size="18" font-weight="700">56.035</text>
+</g>
+<path d="M36.00 724 L1084.00 724" stroke="#d5e1e8" stroke-width="1"/>
+<text x="36" y="748" fill="#405c70" text-anchor="start" font-size="16" font-weight="400">Each dot is one run’s p95. Diamonds show the median of four p95s. A appears above B in each row.</text>
+<text x="36" y="771" fill="#405c70" text-anchor="start" font-size="16" font-weight="400">Each panel has its own scale starting at zero. Local benchmark with two Java instances and PostgreSQL.</text>
+</g>
+</svg>

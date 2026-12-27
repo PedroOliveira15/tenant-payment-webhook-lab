@@ -21,6 +21,10 @@ import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -32,6 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
         "webhooks.beta-secret=" + WebhookIntegrationTest.BETA
 })
 @Import(PostgresTestConfiguration.class)
+@Execution(ExecutionMode.SAME_THREAD)
 class WebhookIntegrationTest {
     static final String ALPHA = "alpha-integration-fixture-for-tests";
     static final String BETA = "beta-integration-fixture-for-tests";
@@ -180,6 +185,108 @@ class WebhookIntegrationTest {
         assertThat(accessCount("alpha")).isZero();
     }
 
+    @Test
+    void aPausedActivationLetsAnotherPaymentAndAnotherTenantCommit() throws Exception {
+        try (var gate = new ActivationGate(database)) {
+            addSecondPayment();
+            gate.pause("pay-demo");
+            var first = post("alpha", confirmed("event-held", 5000), ALPHA);
+            int owner = gate.awaitPausedActivation();
+
+            var independent = post("alpha", confirmed("event-next", "pay-next", 5000), ALPHA);
+            var otherTenant = post("beta", confirmed("event-held", 7900), BETA);
+            CompletableFuture.allOf(independent, otherTenant).get(4, TimeUnit.SECONDS);
+            assertOutcome(independent.join(), "APPLIED");
+            assertOutcome(otherTenant.join(), "APPLIED");
+            assertOnlyAlphaActivation("pay-next", "pay-demo", "event-next");
+            assertThat(accessCount("beta")).isOne();
+            assertThat(receiptCount("beta")).isOne();
+            assertThat(paymentState("beta")).isEqualTo("PAID");
+            assertThat(gate.awaitPausedActivation()).isEqualTo(owner);
+            assertThat(first.isDone()).isFalse();
+
+            gate.allowActivation();
+            assertOutcome(first.get(5, TimeUnit.SECONDS), "APPLIED");
+            assertThat(paymentState("alpha")).isEqualTo("PAID");
+            assertThat(receiptCount("alpha")).isEqualTo(2);
+            assertThat(accessCount("alpha")).isEqualTo(2);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"pay-demo, pay-next", "pay-next, pay-demo"})
+    void oneEventCannotActivateTwoPayments(String winner, String loser) throws Exception {
+        try (var gate = new ActivationGate(database)) {
+            addSecondPayment();
+            gate.pause(winner);
+            var first = post("alpha", confirmed("event-shared", winner, 5000), ALPHA);
+            int owner = gate.awaitPausedActivation();
+            var second = post("alpha", confirmed("event-shared", loser, 5000), ALPHA);
+            gate.awaitContestedReceipt(owner);
+
+            gate.allowActivation();
+            assertOutcome(first.get(5, TimeUnit.SECONDS), "APPLIED");
+            assertThat(second.get(5, TimeUnit.SECONDS).statusCode()).isEqualTo(409);
+            assertOnlyAlphaActivation(winner, loser, "event-shared");
+        }
+    }
+
+    @Test
+    void waitingPaymentClaimsTheEventWhenTheFirstTransactionRollsBack() throws Exception {
+        try (var gate = new ActivationGate(database)) {
+            addSecondPayment();
+            gate.pause("pay-demo");
+            var first = post("alpha", confirmed("event-shared", 5000), ALPHA);
+            int owner = gate.awaitPausedActivation();
+            var second = post("alpha", confirmed("event-shared", "pay-next", 5000), ALPHA);
+            gate.awaitContestedReceipt(owner);
+
+            gate.rejectActivation();
+            var failure = first.get(5, TimeUnit.SECONDS);
+            assertThat(failure.statusCode()).isEqualTo(500);
+            assertThat(failure.body()).doesNotContain("test_activation_permit");
+            assertOutcome(second.get(5, TimeUnit.SECONDS), "APPLIED");
+            assertOnlyAlphaActivation("pay-next", "pay-demo", "event-shared");
+        }
+    }
+
+    @Test
+    void distinctEventsForOnePaymentWaitOnThePaymentRow() throws Exception {
+        try (var gate = new ActivationGate(database)) {
+            gate.pause("pay-demo");
+            var first = post("alpha", confirmed("event-first", 5000), ALPHA);
+            int owner = gate.awaitPausedActivation();
+            var second = post("alpha", confirmed("event-second", 5000), ALPHA);
+            gate.awaitContestedPayment(owner);
+
+            gate.allowActivation();
+            assertOutcome(first.get(5, TimeUnit.SECONDS), "APPLIED");
+            assertOutcome(second.get(5, TimeUnit.SECONDS), "ALREADY_PAID");
+            assertThat(paymentState("alpha")).isEqualTo("PAID");
+            assertThat(receiptCount("alpha")).isEqualTo(2);
+            assertThat(accessCount("alpha")).isOne();
+        }
+    }
+
+    private void addSecondPayment() {
+        database.update("""
+                INSERT INTO payment (tenant_id, payment_id, amount_cents, currency, state)
+                VALUES ('alpha', 'pay-next', 5000, 'BRL', 'PENDING')
+                """);
+    }
+
+    private void assertOnlyAlphaActivation(String paid, String pending, String event) {
+        assertThat(paymentState("alpha", paid)).isEqualTo("PAID");
+        assertThat(paymentState("alpha", pending)).isEqualTo("PENDING");
+        assertThat(receiptCount("alpha")).isOne();
+        assertThat(database.queryForList("""
+                SELECT payment_id FROM receipt WHERE tenant_id = 'alpha' AND event_id = ?
+                """, String.class, event)).containsExactly(paid);
+        assertThat(database.queryForList("""
+                SELECT payment_id FROM benefit_access WHERE tenant_id = 'alpha'
+                """, String.class)).containsExactly(paid);
+    }
+
     private URI webhookUri(String tenant) {
         return URI.create("http://127.0.0.1:" + port + "/api/tenants/" + tenant + "/payment-events");
     }
@@ -205,9 +312,13 @@ class WebhookIntegrationTest {
     }
 
     private static String confirmed(String eventId, int amount) {
+        return confirmed(eventId, "pay-demo", amount);
+    }
+
+    private static String confirmed(String eventId, String paymentId, int amount) {
         return """
-                {"eventId":"%s","paymentId":"pay-demo","type":"payment.confirmed","amountCents":%d,"currency":"BRL"}
-                """.formatted(eventId, amount).strip();
+                {"eventId":"%s","paymentId":"%s","type":"payment.confirmed","amountCents":%d,"currency":"BRL"}
+                """.formatted(eventId, paymentId, amount).strip();
     }
 
     private static void assertOutcome(HttpResponse<String> reply, String outcome) {
@@ -226,7 +337,11 @@ class WebhookIntegrationTest {
     }
 
     private String paymentState(String tenant) {
-        return database.queryForObject("SELECT state FROM payment WHERE tenant_id = ? AND payment_id = 'pay-demo'",
-                String.class, tenant);
+        return paymentState(tenant, "pay-demo");
+    }
+
+    private String paymentState(String tenant, String paymentId) {
+        return database.queryForObject("SELECT state FROM payment WHERE tenant_id = ? AND payment_id = ?",
+                String.class, tenant, paymentId);
     }
 }

@@ -1,0 +1,3 @@
+docs/concurrency/*.json text eol=lf
+docs/concurrency/*.txt text eol=lf
+docs/concurrency/*.svg text eol=lf

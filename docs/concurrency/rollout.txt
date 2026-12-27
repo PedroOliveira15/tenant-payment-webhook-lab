@@ -1,0 +1,7 @@
+Versions | A c910e7483ee5225b98e6c6f2b2f36b8430e8ed79 | B 3e1b43634b9ff1f446985e2e4f495dc40fc3da34
+Local PostgreSQL 17.12 | Java 21
+PASS | compatibility 1 AA | same tenant WAIT_FOR_UPDATE | other tenant APPLIED_BEFORE_RELEASE | 3 payments | 6 replays
+PASS | compatibility 2 AB | same tenant WAIT_FOR_KEY_SHARE | other tenant APPLIED_BEFORE_RELEASE | 6 payments | 12 replays
+PASS | compatibility 3 BB | same tenant APPLIED_BEFORE_RELEASE | other tenant APPLIED_BEFORE_RELEASE | 9 payments | 18 replays
+PASS | compatibility 4 BA | same tenant WAIT_FOR_UPDATE | other tenant APPLIED_BEFORE_RELEASE | 12 payments | 24 replays
+PASS | compatibility 5 AA | same tenant WAIT_FOR_UPDATE | other tenant APPLIED_BEFORE_RELEASE | 15 payments | 30 replays
